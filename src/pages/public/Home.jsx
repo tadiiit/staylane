@@ -1,0 +1,25 @@
+import { ArrowRight, CalendarDays, ClipboardList, House, MessageSquareText, Puzzle, ShieldCheck, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
+import FeatureCard from "../../components/common/FeatureCard";
+import { brand } from "../../config/brand";
+
+const features = [
+  { icon: House, title: "Stay management", description: "Organize properties, accommodation details and pricing from one place." },
+  { icon: Puzzle, title: "Services & add-ons", description: "Keep your services and optional extras organized and easy to manage." },
+  { icon: CalendarDays, title: "Availability calendar", description: "Get a clear view of availability, bookings and blocked dates." },
+  { icon: ClipboardList, title: "Booking management", description: "Review booking information and bring your operational workflow together." },
+  { icon: MessageSquareText, title: "Customer enquiries", description: "Keep customer questions visible so your team can follow up." },
+  { icon: ShieldCheck, title: "Connected API", description: "Connect your existing backend through centrally managed configuration." }
+];
+
+export default function Home() {
+  return <div>
+    <section className="hero-wash"><div className="container-page grid items-center gap-12 py-16 md:grid-cols-[1.08fr_.92fr] md:py-24">
+      <div><span className="eyebrow"><Sparkles size={14} /> THE STAYLANE BOOKING PLATFORM</span><h1 className="mt-6 max-w-2xl text-4xl font-bold leading-tight tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">Manage your bookings. <span className="text-brand-700">Grow your business.</span></h1><p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">One powerful platform to manage stays, services, add-ons, availability, bookings, and customer enquiries. Connect your existing website and manage everything from one dashboard.</p><div className="mt-8 flex flex-col gap-3 sm:flex-row"><Link to="/register" className="btn-primary">Get started <ArrowRight size={17} /></Link><Link to="/explore" className="btn-secondary">Explore platform</Link></div><div className="mt-8 flex items-center gap-3 text-sm text-slate-500"><ShieldCheck size={17} className="text-brand-700" /> Built for independent operators and growing teams</div></div>
+      <div className="relative"><div className="absolute -inset-5 rounded-[2rem] bg-brand-100/70 blur-2xl" /><div className="relative rounded-3xl border border-white bg-white p-4 shadow-soft sm:p-6"><div className="flex items-center justify-between border-b border-slate-100 pb-4"><div><p className="text-xs text-slate-400">WORKSPACE OVERVIEW</p><p className="mt-1 font-semibold">Your business at a glance</p></div><span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">Dashboard preview</span></div><div className="grid grid-cols-2 gap-3 py-5">{[["Bookings","128","+12.8%"],["Enquiries","24","Needs attention"],["Active stays","18","Across your store"],["Services","09","Ready to book"]].map(([label,value,meta])=><div key={label} className="rounded-2xl bg-slate-50 p-4"><p className="text-xs text-slate-500">{label}</p><p className="mt-2 text-2xl font-bold text-slate-900">{value}</p><p className="mt-1 text-xs text-brand-700">{meta}</p></div>)}</div><div className="rounded-2xl bg-brand-900 p-5 text-white"><div className="flex items-center justify-between"><div><p className="text-sm text-white/70">A clearer way to run bookings</p><p className="mt-1 text-lg font-semibold">Everything in one workspace</p></div><CalendarDays className="text-emerald-300" /></div><div className="mt-5 flex gap-1.5">{[45,70,52,88,62,78,95,58,75,90,66,82].map((h,i)=><div key={i} className="flex-1 rounded-t bg-emerald-300/80" style={{height:`${h/2}px`}} />)}</div></div></div></div>
+    </div></section>
+    <section className="container-page py-20"><div className="mx-auto max-w-2xl text-center"><p className="eyebrow justify-center">ONE CONNECTED WORKSPACE</p><h2 className="section-title mt-4">The tools to keep every booking moving</h2><p className="mt-4 leading-7 text-slate-600">Bring the key parts of your booking operation together in a single, simple workspace.</p></div><div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{features.map((item,i)=><FeatureCard key={item.title} {...item} number={`0${i+1}`} />)}</div></section>
+    <section className="container-page pb-20"><div className="rounded-3xl bg-brand-900 px-6 py-12 text-center text-white sm:px-12"><p className="text-sm font-semibold uppercase tracking-[.18em] text-emerald-300">Ready when you are</p><h2 className="mx-auto mt-4 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Spend less time switching tools and more time growing.</h2><p className="mx-auto mt-4 max-w-xl leading-7 text-white/70">Create your workspace and bring your booking operations into focus.</p><Link to="/register" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-brand-900 hover:bg-emerald-50">Create your account <ArrowRight size={16}/></Link></div></section>
+    <div className="sr-only">{brand.name}</div>
+  </div>;
+}

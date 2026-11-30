@@ -1,0 +1,3 @@
+export default function DashboardPlaceholder() {
+  return <div className="container-page py-20"><div className="surface-card p-8"><p className="eyebrow">PHASE 2</p><h1 className="mt-3 text-3xl font-bold">Dashboard foundation</h1><p className="mt-3 max-w-xl text-slate-600">The protected dashboard modules will be added in the next phase after authentication is connected to the confirmed backend contract.</p></div></div>;
+}

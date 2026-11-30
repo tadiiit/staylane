@@ -1,0 +1,28 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link, useParams } from "react-router-dom";
+import { AlertCircle, ArrowLeft, CalendarDays, UserRound } from "lucide-react";
+import { bookingsApi } from "../../api/bookings.api";
+import { getErrorMessage } from "../../utils/normalize";
+import { formatDate } from "../../utils/dates";
+
+const pick = (item, keys) => keys.map((key) => item?.[key]).find((value) => value !== undefined && value !== null && value !== "");
+const money = (amount, currency = "") => amount == null ? "—" : `${currency ? `${currency} ` : ""}${Number(amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+function pretty(key) { return String(key).replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]/g, " ").replace(/^./, (c) => c.toUpperCase()); }
+function valueText(value) { if (value == null || value === "") return "—"; return typeof value === "object" ? JSON.stringify(value, null, 2) : String(value); }
+
+export default function BookingDetails() {
+  const { id } = useParams();
+  const query = useQuery({ queryKey: ["admin-booking", id], queryFn: async () => (await bookingsApi.get(id)).data });
+  const booking = query.data?.data && !Array.isArray(query.data.data) ? query.data.data : query.data;
+  const customer = pick(booking, ["customerName", "guestName", "name"]) || "Guest";
+  const email = pick(booking, ["customerEmail", "guestEmail", "email"]);
+  const currency = booking?.currency || "";
+  return <div className="space-y-6"><div><Link to="/dashboard/bookings" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-brand-700"><ArrowLeft size={16}/> Back to bookings</Link><p className="eyebrow mt-5">RESERVATION MANAGEMENT</p><h2 className="mt-2 text-2xl font-bold text-slate-900">Booking details</h2><p className="mt-1 text-sm text-slate-500">Booking ID: {id}</p></div>
+    {query.isLoading ? <div className="surface-card space-y-3 p-6"><div className="skeleton h-8 w-1/3"/><div className="skeleton h-20 w-full"/></div> : query.isError ? <div className="surface-card p-9 text-center"><AlertCircle className="mx-auto text-red-500"/><p className="mt-3 font-semibold">Unable to load booking</p><p className="mt-1 text-sm text-slate-500">{getErrorMessage(query.error)}</p><button className="btn-secondary mt-4" onClick={() => query.refetch()}>Try again</button></div> : <>
+      <section className="grid gap-4 md:grid-cols-3"><div className="surface-card p-5"><p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Reference</p><p className="mt-2 text-xl font-bold text-slate-900">{pick(booking, ["bookingReference", "reference", "bookingCode"]) || `#${id}`}</p></div><div className="surface-card p-5"><p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Status</p><p className="mt-2 inline-flex rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">{String(pick(booking, ["status", "bookingStatus"]) || "Not supplied").replaceAll("_", " ")}</p></div><div className="surface-card p-5"><p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Total amount</p><p className="mt-2 text-xl font-bold text-brand-700">{money(pick(booking, ["totalAmount", "total", "amount"]), currency)}</p></div></section>
+      <section className="grid gap-5 lg:grid-cols-2"><div className="surface-card p-5 sm:p-6"><div className="flex items-center gap-2"><UserRound size={18} className="text-brand-700"/><h3 className="font-semibold text-slate-900">Guest information</h3></div><p className="mt-4 font-semibold text-slate-900">{customer}</p><p className="mt-1 text-sm text-slate-500">{email || "No email supplied"}</p><p className="mt-1 text-sm text-slate-500">{pick(booking, ["customerPhone", "guestPhone", "phone"]) || "No phone supplied"}</p></div><div className="surface-card p-5 sm:p-6"><div className="flex items-center gap-2"><CalendarDays size={18} className="text-brand-700"/><h3 className="font-semibold text-slate-900">Stay details</h3></div><p className="mt-4 font-semibold text-slate-900">{pick(booking, ["stayName"]) || booking?.stay?.name || "Stay"}</p><p className="mt-1 text-sm text-slate-500">{formatDate(pick(booking, ["checkIn", "startDate"]))} – {formatDate(pick(booking, ["checkOut", "endDate"]))}</p><p className="mt-1 text-sm text-slate-500">{pick(booking, ["guests", "guestCount"]) ?? "—"} guests · {pick(booking, ["nights"]) ?? "—"} nights</p></div></section>
+      <section className="surface-card p-5 sm:p-6"><h3 className="font-semibold text-slate-900">Price breakdown</h3><div className="mt-4 max-w-lg space-y-3 text-sm"><div className="flex justify-between"><span className="text-slate-500">Accommodation</span><span>{money(booking?.accommodationAmount, currency)}</span></div><div className="flex justify-between"><span className="text-slate-500">Add-ons</span><span>{money(booking?.addonAmount, currency)}</span></div><div className="flex justify-between border-t border-slate-100 pt-3 text-base font-bold"><span>Total</span><span className="text-brand-700">{money(pick(booking, ["totalAmount", "total", "amount"]), currency)}</span></div></div></section>
+      <section className="surface-card p-5 sm:p-6"><h3 className="font-semibold text-slate-900">Booking record</h3><div className="mt-3 divide-y divide-slate-100">{Object.entries(booking || {}).map(([key, value]) => <div key={key} className="grid gap-1 py-3 sm:grid-cols-[180px_1fr]"><p className="text-xs font-semibold text-slate-500">{pretty(key)}</p><pre className="whitespace-pre-wrap break-words font-sans text-sm text-slate-800">{valueText(value)}</pre></div>)}</div></section>
+    </>}
+  </div>;
+}

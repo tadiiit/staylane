@@ -1,0 +1,3 @@
+export default function FeatureCard({ icon: Icon, title, description, number }) {
+  return <article className="surface-card p-6"><div className="flex items-center justify-between"><span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon size={21} /></span><span className="text-xs font-semibold tracking-widest text-slate-300">{number}</span></div><h3 className="mt-5 text-lg font-semibold text-slate-900">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{description}</p></article>;
+}

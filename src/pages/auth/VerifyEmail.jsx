@@ -1,0 +1,2 @@
+import AuthShell from "./AuthShell";
+export default function VerifyEmail() { return <AuthShell title="Verify your email" description="Email verification will be connected to the backend verification flow."><p className="text-sm leading-6 text-slate-600">Open the verification link sent to your email. The token format and verification response will be wired after the backend contract is confirmed.</p><button disabled className="btn-secondary mt-6 w-full justify-center">Resend verification — API setup pending</button></AuthShell>; }

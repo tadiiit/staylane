@@ -1,0 +1,2 @@
+import AuthShell from "./AuthShell";
+export default function ForgotPassword() { return <AuthShell title="Reset your password" description="Request a password reset link for your account."><label className="field-label">Email address<input className="field-input" type="email" placeholder="you@company.com" /></label><button disabled className="btn-primary mt-5 w-full justify-center">Send reset link — API setup pending</button></AuthShell>; }
