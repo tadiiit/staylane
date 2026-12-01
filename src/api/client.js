@@ -2,21 +2,43 @@ import axios from "axios";
 import { readActiveApiConfig, readWebsiteApiKey } from "../utils/apiConfig";
 
 const api = axios.create({
-  baseURL: readActiveApiConfig()?.baseUrl,
+  baseURL:
+      readActiveApiConfig()?.baseUrl ||
+      import.meta.env.VITE_API_BASE_URL ||
+      "http://localhost:8080",
   timeout: 20000,
-  headers: { "Content-Type": "application/json" }
+  headers: {
+    "Content-Type": "application/json"
+  }
 });
 
 api.interceptors.request.use((config) => {
   const activeConfig = readActiveApiConfig();
-  if (!config.baseURL || config.useActiveApiConfig !== false) config.baseURL = activeConfig?.baseUrl;
+
+  // Use the active backend unless explicitly disabled.
+  if (config.useActiveApiConfig !== false && activeConfig?.baseUrl) {
+    config.baseURL = activeConfig.baseUrl;
+  }
+
+  // Attach JWT authentication.
   const token = localStorage.getItem("accessToken");
-  if (token) config.headers.Authorization = `${localStorage.getItem("tokenType") || "Bearer"} ${token}`;
+
+  if (token) {
+    config.headers.Authorization =
+        `${localStorage.getItem("tokenType") || "Bearer"} ${token}`;
+  }
+
+  // Attach website API key only when requested.
   if (config.useSessionWebsiteApiKey) {
     const key = readWebsiteApiKey();
-    if (key) config.headers["X-API-KEY"] = key;
+
+    if (key) {
+      config.headers["X-API-KEY"] = key;
+    }
+
     delete config.useSessionWebsiteApiKey;
   }
+
   return config;
 });
 

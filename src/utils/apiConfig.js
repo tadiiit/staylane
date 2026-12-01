@@ -12,8 +12,8 @@ export function readApiConfigs() {
   const stored = safeParse(localStorage.getItem(CONFIGS_KEY), []);
   if (Array.isArray(stored) && stored.length) return stored;
   return [{
-    id: "default-development",
-    name: "Development backend",
+    id: "default-production",
+    name: "Staylane Render Backend",
     baseUrl: appConfig.apiBaseUrl,
     environment: appConfig.apiBaseUrl.includes("localhost") ? "development" : "production",
     createdAt: new Date().toISOString()
